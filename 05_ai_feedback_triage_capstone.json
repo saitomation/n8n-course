@@ -1,0 +1,201 @@
+{
+  "name": "05 - AI Feedback Triage Capstone (Module 10)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Feedback",
+        "formDescription": "Share feedback on your order or experience.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m10-form-1",
+      "name": "n8n Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [180, 320],
+      "webhookId": "customer-feedback-capstone"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "row-name",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "row-email",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "row-msg",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "m10-log-2",
+      "name": "Prepare Log Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 180]
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.message }}",
+        "options": {
+          "categories": "Positive, Neutral, Negative"
+        }
+      },
+      "id": "m10-sentiment-3",
+      "name": "Check Sentiment",
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "position": [460, 380]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "alert-msg",
+              "name": "alert_text",
+              "value": "=New negative message from {{ $('n8n Form Trigger').item.json.name }}: {{ $('n8n Form Trigger').item.json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "m10-alert-4",
+      "name": "Format Negative Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 440]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "kw-cond-1",
+              "leftValue": "={{ $json.message.toLowerCase().includes('refund') || $json.message.toLowerCase().includes('broken') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m10-fallback-5",
+      "name": "Free Keyword Fallback (No AI Key)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [460, 620]
+    },
+    {
+      "parameters": {
+        "content": "## Course Note — Module 10 Capstone Setup\n1. **Log storage:** Add an **n8n Data Table (Insert, Map Automatically)** or **Google Sheets** node after `Prepare Log Row`.\n2. **AI mood check:** Connect a Chat Model sub-node (OpenAI, Anthropic, etc., `temperature: 0`) to the bottom port of `Check Sentiment` (already configured with `Retry On Fail: 3 tries`).\n3. **Free no-AI-key fallback:** Wire `n8n Form Trigger` directly to `Free Keyword Fallback (No AI Key)` and delete `Check Sentiment`.\n4. **Alert channel:** Attach **Slack**, **Telegram**, or **Send Email** after `Format Negative Alert` using `{{ $json.alert_text }}`.\n5. **Production readiness:** Set **Workflow menu -> Settings -> Error Workflow** to `04 - Error Alerter (Module 9)` and click **Publish** before sharing the **Production** form URL (Mistake #2).",
+        "height": 300,
+        "width": 680
+      },
+      "id": "m10-note-6",
+      "name": "Course Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [760, 120]
+    }
+  ],
+  "connections": {
+    "n8n Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Log Row",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Sentiment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Sentiment": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Format Negative Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Free Keyword Fallback (No AI Key)": {
+      "main": [
+        [
+          {
+            "node": "Format Negative Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

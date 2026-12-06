@@ -1,0 +1,86 @@
+{
+  "name": "04 - Error Alerter (Module 9)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "m9-errtrigger-1",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-wf-1",
+              "name": "workflow_name",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "err-node-2",
+              "name": "failed_node",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "err-msg-3",
+              "name": "error_message",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "err-alert-4",
+              "name": "alert_text",
+              "value": "=Workflow failed: {{ $json.workflow.name }} at node {{ $json.execution.lastNodeExecuted }} — {{ $json.execution.error.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "m9-format-2",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Course Note — Module 9 (Safety Net)\n1. Attach a **Slack**, **Telegram**, or **Send Email** node after `Format Error Alert` using `{{ $json.alert_text }}`.\n2. Open any main workflow -> **Workflow menu -> Settings -> Error Workflow**, select **04 - Error Alerter (Module 9)**, and save.\n3. Bonus Habit: test your failure path deliberately using a **Stop and Error** node (and note `Error Trigger` fires on automatic/background runs rather than manual canvas runs).",
+        "height": 230,
+        "width": 560
+      },
+      "id": "m9-note-3",
+      "name": "Course Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, 520]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

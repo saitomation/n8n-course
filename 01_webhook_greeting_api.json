@@ -1,0 +1,96 @@
+{
+  "name": "01 - Webhook Greeting API (Modules 3-4)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "hello",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "m3-webhook-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 320],
+      "webhookId": "hello-greeting-api"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "msg-field-1",
+              "name": "message",
+              "value": "=Hello, {{ ($json.query.name || 'friend') }}. Today is {{ $now.toFormat('yyyy-MM-dd') }}.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "m3-set-2",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "m3-respond-3",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [800, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Course Note — Modules 3 & 4 (Mistake #2 Reminder)\n- **Test while editing:** Open the Webhook node, copy the **Test URL** (`/webhook-test/hello`), click **Listen for Test Event**, and open `<TEST_URL>?name=Ava` in your browser.\n- **Go live:** Click **Publish** (n8n v2.x) or toggle **Active** (v1.x) and use the **Production URL** (`/webhook/hello?name=Ava`).\n- Mixing Test vs Production URL or forgetting to Publish returns a **404**.\n- Bonus Challenge (Module 4): swap the `message` value to `= {{ $now.weekday >= 6 ? 'Goodbye' : 'Hello' }}, {{ ($json.query.name || 'friend') }}.`",
+        "height": 280,
+        "width": 540
+      },
+      "id": "m3-note-4",
+      "name": "Course Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [240, 520]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,182 @@
+{
+  "name": "03 - Daily Digest (Module 7)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "m7-schedule-1",
+      "name": "Every Morning at 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [160, 320]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://jsonplaceholder.typicode.com/todos",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m7-http-2",
+      "name": "Fetch To-Dos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-open-1",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "m7-filter-3",
+      "name": "Keep Open To-Dos",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [640, 320]
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "count",
+              "field": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "m7-summarize-4",
+      "name": "Count Open To-Dos",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [880, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "digest-msg-1",
+              "name": "digest_message",
+              "value": "=You have {{ $json.count_id }} open to-dos today.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "m7-set-5",
+      "name": "Build Digest Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 320]
+    },
+    {
+      "parameters": {
+        "content": "## Course Note — Module 7 (Schedule + Summarize)\n1. Attach a **Slack**, **Telegram**, or **Send Email** node after `Build Digest Message` and pass `{{ $json.digest_message }}` (free option: Telegram bot or your own email).\n2. Open the **Workflow menu -> Settings -> Timezone** so 8:00 AM matches your local time.\n3. **Click Publish** (counting starts only after publishing; if you edit the schedule interval later, unpublish and publish again).",
+        "height": 230,
+        "width": 620
+      },
+      "id": "m7-note-6",
+      "name": "Course Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 520]
+    }
+  ],
+  "connections": {
+    "Every Morning at 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Fetch To-Dos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch To-Dos": {
+      "main": [
+        [
+          {
+            "node": "Keep Open To-Dos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Open To-Dos": {
+      "main": [
+        [
+          {
+            "node": "Count Open To-Dos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Open To-Dos": {
+      "main": [
+        [
+          {
+            "node": "Build Digest Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
